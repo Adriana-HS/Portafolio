@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿12 o 480 Bs? · Adriana Hernández Severich</title>
+<meta name="description" content="Un caso de validación de precios en un asistente de cotizaciones. Prueba tres ejemplos y revisa el código.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121f;color:#f2f6ff;font:17px/1.55 'Segoe UI',sans-serif}main{margin:auto;width:min(1060px,90%);padding:32px 0 56px}header,footer,.row,.input{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #324253;padding-bottom:20px}header a{font-weight:700}a{color:#9cceff;text-underline-offset:4px}a:hover{color:white}a:focus-visible,button:focus-visible{outline:3px solid #f4db69;outline-offset:4px}small,.label{font:600 13px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.3px;color:#83dcbd}h1{font-size:clamp(38px,6.4vw,81px);letter-spacing:-.055em;line-height:1.02;max-width:960px;margin:14px 0 25px}em{color:#80eac2;font-style:normal}p{color:#bfcedf;max-width:740px;margin:12px 0 20px}.hero{padding-top:46px}.input{margin:30px 0 16px;justify-content:flex-start;gap:9px}button{font:600 15px 'Segoe UI';border:1px solid #52647d;color:#e7f3ff;border-radius:9px;background:#101d30;padding:12px 17px;cursor:pointer}button[aria-pressed=true],button:hover{background:#c3dfef;color:#122233}.lab{display:grid;grid-template-columns:1fr 1fr;background:#112134;border:1px solid #36506a;border-radius:16px;overflow:hidden}.lab>div{padding:clamp(18px,3vw,35px);min-width:0}.right{background:#14293d}.field{font:15px/1.5 Consolas,monospace;border-bottom:1px solid #344b60;padding:15px 0;display:flex;gap:10px;justify-content:space-between;overflow-wrap:anywhere}.field strong{text-align:right;color:#94cbff}h2{font-size:25px;margin:10px 0 20px;line-height:1.25}#quote{font-size:30px;font-weight:700;margin:8px 0 22px;letter-spacing:-1px;color:#fff}.result{padding:15px 0;border-top:1px solid #3c5267}.result b{font:700 14px Consolas,monospace;background:#2e4052;color:#dfebfa;padding:5px 9px;border-radius:6px}.result .yes{background:#143f37;color:#96f8cd}.result .no{background:#4c3328;color:#ffc89d}#why{font-size:16px;min-height:5em;margin-bottom:0}.links{margin:26px 0;display:flex;gap:24px;flex-wrap:wrap}footer{border-top:1px solid #3c5267;font-size:14px;padding-top:17px;color:#9cb3ca}footer p{max-width:760px;margin:0;font-size:14px}
+@media(max-width:760px){.lab{grid-template-columns:1fr}.field{font-size:14px}main{padding:20px 0}.hero{padding-top:30px}.links{gap:14px}button{padding:10px 13px}.result{gap:8px}#why{min-height:0}}
+</style>
+<main>
+<header><a href="../index.html#proyectos">← Volver a proyectos</a><a href="https://github.com/Adriana-HS/scz-b2b-core">SCZ B2B Core ↗</a></header>
+<div class="hero"><small>Backend / Pruebas de regresión</small>
+<h1>¿Por qué una pieza de 480 Bs se podía cotizar a <em>12 Bs?</em></h1>
+<p>En esta prueba quedan 12 piezas en el almacén. Si el asistente usa la cantidad como precio, el antiguo validador acepta la respuesta porque encuentra el número en el catálogo. Cambia el ejemplo para ver qué dato respalda cada cotización.</p></div>
+<div role="group" aria-label="Ejemplos de cotización" class="input">
+<button aria-pressed="true">01 · Confunde el stock</button>
+<button aria-pressed="false">02 · Usa el precio</button>
+<button aria-pressed="false">03 · Cambio desactualizado</button>
+</div>
+<div class="lab" aria-live="polite" aria-atomic="true">
+<div><span class="label">01 / Entrada</span><h2>Ficha del catálogo</h2>
+<div class="field">unit_price_bs <strong>480.00</strong></div>
+<div class="field">stock_available <strong>12</strong></div>
+<div class="field">price_status <strong id="status">OK</strong></div>
+<p id="state">Precio vigente. Hay 12 unidades disponibles.</p></div>
+<div class="right"><span class="label">02 / Respuesta propuesta</span>
+<div id="quote">«Cuesta 12 Bs»</div>
+<div class="row result"><span>Cualquier número</span><b id="old">ACEPTA</b></div>
+<div class="row result"><span>Validación por campo</span><b id="new" class="no">BLOQUEA</b></div>
+<p id="why">12 es una cantidad. Para este producto, el único precio válido de la ficha es 480 Bs. La respuesta se bloquea antes de enviarla.</p>
+</div></div>
+<div class="links"><a href="https://github.com/Adriana-HS/scz-b2b-core/pull/108">Cambio #108 ↗</a><a href="https://github.com/Adriana-HS/scz-b2b-core/blob/main/backend/tests/unit/test_guardrails.py">Pruebas en Python ↗</a><a href="https://github.com/Adriana-HS/scz-b2b-core/blob/main/docs/reviews/2026-10-30-grounding-importes.md">Análisis y límites ↗</a></div>
+<footer><p>Recreación didáctica con datos de prueba. Compara dos reglas para una ficha y un importe. El ejemplo se ejecuta en tu navegador, sin consultar un modelo ni el backend de SCZ.</p><a href="https://github.com/Adriana-HS">@Adriana-HS</a></footer>
+</main>
+<script>
+const choices=[...document.querySelectorAll('button')],byId=id=>document.getElementById(id);
+function show(i){
+ const stock=12,price=480,status=i===2?'FX_STALE':'OK',amount=i===0?stock:price;
+ choices.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+ byId('status').textContent=status;
+ byId('state').textContent=status==='OK'?'Precio vigente. Hay 12 unidades disponibles.':'El tipo de cambio ya no está vigente. El importe debe volver a calcularse.';
+ byId('quote').textContent='«Cuesta '+amount+' Bs»';
+ const old=[stock,price].includes(amount),valid=amount===price && status==='OK';
+ byId('old').textContent=old?'ACEPTA':'BLOQUEA';
+ byId('new').textContent=valid?'ACEPTA':'BLOQUEA';
+ byId('new').className=valid?'yes':'no';
+ byId('why').textContent=valid?'El importe coincide con el precio unitario y el estado es válido. En este ejemplo, el agente puede responder con el precio.':status!=='OK'?'Aunque el importe coincide, el tipo de cambio está desactualizado. Hay que actualizarlo antes de cotizar.':'12 es una cantidad. Para este producto, el único precio válido de la ficha es 480 Bs. La respuesta se bloquea antes de enviarla.';
+}
+choices.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+</script></html>
